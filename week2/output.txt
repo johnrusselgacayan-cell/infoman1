@@ -1,9 +1,0 @@
-### Task 1 — Candidate Entities
-
-1. **Customer** – This is an entity because the shop has many customers, and each customer may bring one or more cars for repair.
-
-2. **Car** – This is an entity because each car has its own model, plate number, and color, and belongs to a customer.
-
-3. **Mechanic** – This is an entity because the shop employs several mechanics, and each mechanic has a name and a specialty.
-
-4. **Service Appointment** – This is an entity because each appointment represents a scheduled service and has its own date and repair note.
