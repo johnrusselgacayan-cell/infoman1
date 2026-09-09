@@ -52,3 +52,7 @@ A mechanic can work on many service appointments, while each service appointment
 
 ### Task 4 - Conceptual ERD
 
+![Conceptual ERD](ERD.png)
+
+The conceptual ERD shows the main entities, their attributes, and the relationships between customers, cars, mechanics, and service appointments.
+
