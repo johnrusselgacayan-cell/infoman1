@@ -1,3 +1,8 @@
+# INFOMAN1 – Week 2 Lab: Conceptual ERD Case Study
+**Name:** [John Russel Gacayan]
+**Student ID:** [2510790]
+**Section:** [BSIT-II]
+
 ### Task 1 — Candidate Entities
 
 1. **Customer** – This is an entity because the shop has many customers, and each customer may bring one or more cars for repair.
@@ -44,3 +49,6 @@ A car can have many service appointments over time, while each service appointme
 
 **3. Mechanic — works on — Service Appointment**
 A mechanic can work on many service appointments, while each service appointment is handled by one mechanic. Therefore, the relationship is **one-to-many (1:N)**.
+
+### Task 4 - Conceptual ERD
+
