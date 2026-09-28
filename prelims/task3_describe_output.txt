@@ -1,0 +1,768 @@
+C:\Users\Nitro V15>mysql -u root -p
+Enter password: ******
+Welcome to the MySQL monitor.  Commands end with ; or \g.
+Your MySQL connection id is 9
+Server version: 26.7.0 MySQL Community Server - GPL
+
+Copyright (c) 2000, 2026, Oracle and/or its affiliates.
+
+Oracle is a registered trademark of Oracle Corporation and/or its
+affiliates. Other names may be trademarks of their respective
+owners.
+
+Type 'help;' or '\h' for help. Type '\c' to clear the current input statement.
+
+mysql> CREATE DATABASE toolshare_prelim;
+Query OK, 1 row affected (0.105 sec)
+
+mysql> USE toolshare_prelim;
+Database changed
+mysql> SELECT DATABASE();
++------------------+
+| DATABASE()       |
++------------------+
+| toolshare_prelim |
++------------------+
+1 row in set (0.005 sec)
+
+mysql> CREATE TABLE Member (
+    ->     member_id INT PRIMARY KEY,
+    ->     name VARCHAR(100) NOT NULL,
+    ->     phone VARCHAR(20) NOT NULL,
+    ->     membership_start_date DATE NOT NULL
+    -> );
+Query OK, 0 rows affected (0.200 sec)
+
+mysql> DESCRIBE Member;
++-----------------------+--------------+------+-----+---------+-------+
+| Field                 | Type         | Null | Key | Default | Extra |
++-----------------------+--------------+------+-----+---------+-------+
+| member_id             | int          | NO   | PRI | NULL    |       |
+| name                  | varchar(100) | NO   |     | NULL    |       |
+| phone                 | varchar(20)  | NO   |     | NULL    |       |
+| membership_start_date | date         | NO   |     | NULL    |       |
++-----------------------+--------------+------+-----+---------+-------+
+4 rows in set (0.143 sec)
+
+mysql> CREATE TABLE StorageLocation (
+    ->     location_code VARCHAR(20) PRIMARY KEY,
+    ->     description VARCHAR(150) NOT NULL
+    -> );
+Query OK, 0 rows affected (0.079 sec)
+
+mysql> DESCRIBE StorageLocation;
++---------------+--------------+------+-----+---------+-------+
+| Field         | Type         | Null | Key | Default | Extra |
++---------------+--------------+------+-----+---------+-------+
+| location_code | varchar(20)  | NO   | PRI | NULL    |       |
+| description   | varchar(150) | NO   |     | NULL    |       |
++---------------+--------------+------+-----+---------+-------+
+2 rows in set (0.012 sec)
+
+mysql> CREATE TABLE Tool (
+    ->     tool_id INT PRIMARY KEY,
+    ->     name VARCHAR(100) NOT NULL,
+    ->     category VARCHAR(50) NOT NULL,
+    ->     purchase_date DATE NOT NULL,
+    ->     location_code VARCHAR(20) NOT NULL,
+    ->     CONSTRAINT fk_tool_location
+    ->         FOREIGN KEY (location_code)
+    ->         REFERENCES StorageLocation(location_code)
+    -> );
+Query OK, 0 rows affected (0.255 sec)
+
+mysql> DESCRIBE Tool;
++---------------+--------------+------+-----+---------+-------+
+| Field         | Type         | Null | Key | Default | Extra |
++---------------+--------------+------+-----+---------+-------+
+| tool_id       | int          | NO   | PRI | NULL    |       |
+| name          | varchar(100) | NO   |     | NULL    |       |
+| category      | varchar(50)  | NO   |     | NULL    |       |
+| purchase_date | date         | NO   |     | NULL    |       |
+| location_code | varchar(20)  | NO   | MUL | NULL    |       |
++---------------+--------------+------+-----+---------+-------+
+5 rows in set (0.014 sec)
+
+mysql> CREATE TABLE Certification (
+    ->     certification_id INT PRIMARY KEY,
+    ->     name VARCHAR(100) NOT NULL
+    -> );
+Query OK, 0 rows affected (0.088 sec)
+
+mysql> DESCRIBE Certification;
++------------------+--------------+------+-----+---------+-------+
+| Field            | Type         | Null | Key | Default | Extra |
++------------------+--------------+------+-----+---------+-------+
+| certification_id | int          | NO   | PRI | NULL    |       |
+| name             | varchar(100) | NO   |     | NULL    |       |
++------------------+--------------+------+-----+---------+-------+
+2 rows in set (0.014 sec)
+
+mysql> CREATE TABLE Borrowing (
+    ->     member_id INT NOT NULL,
+    ->     tool_id INT NOT NULL,
+    ->     borrow_date DATE NOT NULL,
+    ->     return_date DATE NULL,
+    ->     PRIMARY KEY (member_id, tool_id, borrow_date),
+    ->     CONSTRAINT fk_borrowing_member
+    ->         FOREIGN KEY (member_id)
+    ->         REFERENCES Member(member_id),
+    ->     CONSTRAINT fk_borrowing_tool
+    ->         FOREIGN KEY (tool_id)
+    ->         REFERENCES Tool(tool_id)
+    -> );
+Query OK, 0 rows affected (0.206 sec)
+
+mysql> DESCRIBE Borrowing;
++-------------+------+------+-----+---------+-------+
+| Field       | Type | Null | Key | Default | Extra |
++-------------+------+------+-----+---------+-------+
+| member_id   | int  | NO   | PRI | NULL    |       |
+| tool_id     | int  | NO   | PRI | NULL    |       |
+| borrow_date | date | NO   | PRI | NULL    |       |
+| return_date | date | YES  |     | NULL    |       |
++-------------+------+------+-----+---------+-------+
+4 rows in set (0.012 sec)
+
+mysql> CREATE TABLE MemberCertification (
+    ->     member_id INT NOT NULL,
+    ->     certification_id INT NOT NULL,
+    ->     completion_date DATE NOT NULL,
+    ->     PRIMARY KEY (member_id, certification_id),
+    ->     CONSTRAINT fk_member_cert_member
+    ->         FOREIGN KEY (member_id)
+    ->         REFERENCES Member(member_id),
+    ->     CONSTRAINT fk_member_cert_certification
+    ->         FOREIGN KEY (certification_id)
+    ->         REFERENCES Certification(certification_id)
+    -> );
+Query OK, 0 rows affected (0.198 sec)
+
+mysql> DESCRIBE MemberCertification;
++------------------+------+------+-----+---------+-------+
+| Field            | Type | Null | Key | Default | Extra |
++------------------+------+------+-----+---------+-------+
+| member_id        | int  | NO   | PRI | NULL    |       |
+| certification_id | int  | NO   | PRI | NULL    |       |
+| completion_date  | date | NO   |     | NULL    |       |
++------------------+------+------+-----+---------+-------+
+3 rows in set (0.013 sec)
+
+mysql> CREATE TABLE ToolCertification (
+    ->     tool_id INT NOT NULL,
+    ->     certification_id INT NOT NULL,
+    ->     PRIMARY KEY (tool_id, certification_id),
+    ->     CONSTRAINT fk_tool_cert_tool
+    ->         FOREIGN KEY (tool_id)
+    ->         REFERENCES Tool(tool_id),
+    ->     CONSTRAINT fk_tool_cert_certification
+    ->         FOREIGN KEY (certification_id)
+    ->         REFERENCES Certification(certification_id)
+    -> );
+Query OK, 0 rows affected (0.204 sec)
+
+mysql> DESCRIBE ToolCertification;
++------------------+------+------+-----+---------+-------+
+| Field            | Type | Null | Key | Default | Extra |
++------------------+------+------+-----+---------+-------+
+| tool_id          | int  | NO   | PRI | NULL    |       |
+| certification_id | int  | NO   | PRI | NULL    |       |
++------------------+------+------+-----+---------+-------+
+2 rows in set (0.013 sec)
+
+mysql> SHOW TABLES;
++----------------------------+
+| Tables_in_toolshare_prelim |
++----------------------------+
+| borrowing                  |
+| certification              |
+| member                     |
+| membercertification        |
+| storagelocation            |
+| tool                       |
+| toolcertification          |
++----------------------------+
+7 rows in set (0.060 sec)
+
+mysql> DESCRIBE Member;
++-----------------------+--------------+------+-----+---------+-------+
+| Field                 | Type         | Null | Key | Default | Extra |
++-----------------------+--------------+------+-----+---------+-------+
+| member_id             | int          | NO   | PRI | NULL    |       |
+| name                  | varchar(100) | NO   |     | NULL    |       |
+| phone                 | varchar(20)  | NO   |     | NULL    |       |
+| membership_start_date | date         | NO   |     | NULL    |       |
++-----------------------+--------------+------+-----+---------+-------+
+4 rows in set (0.014 sec)
+
+mysql> DESCRIBE StorageLocation;
++---------------+--------------+------+-----+---------+-------+
+| Field         | Type         | Null | Key | Default | Extra |
++---------------+--------------+------+-----+---------+-------+
+| location_code | varchar(20)  | NO   | PRI | NULL    |       |
+| description   | varchar(150) | NO   |     | NULL    |       |
++---------------+--------------+------+-----+---------+-------+
+2 rows in set (0.012 sec)
+
+mysql> DESCRIBE Tool;
++---------------+--------------+------+-----+---------+-------+
+| Field         | Type         | Null | Key | Default | Extra |
++---------------+--------------+------+-----+---------+-------+
+| tool_id       | int          | NO   | PRI | NULL    |       |
+| name          | varchar(100) | NO   |     | NULL    |       |
+| category      | varchar(50)  | NO   |     | NULL    |       |
+| purchase_date | date         | NO   |     | NULL    |       |
+| location_code | varchar(20)  | NO   | MUL | NULL    |       |
++---------------+--------------+------+-----+---------+-------+
+5 rows in set (0.013 sec)
+
+mysql> DESCRIBE Certification;
++------------------+--------------+------+-----+---------+-------+
+| Field            | Type         | Null | Key | Default | Extra |
++------------------+--------------+------+-----+---------+-------+
+| certification_id | int          | NO   | PRI | NULL    |       |
+| name             | varchar(100) | NO   |     | NULL    |       |
++------------------+--------------+------+-----+---------+-------+
+2 rows in set (0.012 sec)
+
+mysql> DESCRIBE Borrowing;
++-------------+------+------+-----+---------+-------+
+| Field       | Type | Null | Key | Default | Extra |
++-------------+------+------+-----+---------+-------+
+| member_id   | int  | NO   | PRI | NULL    |       |
+| tool_id     | int  | NO   | PRI | NULL    |       |
+| borrow_date | date | NO   | PRI | NULL    |       |
+| return_date | date | YES  |     | NULL    |       |
++-------------+------+------+-----+---------+-------+
+4 rows in set (0.015 sec)
+
+mysql> DESCRIBE MemberCertification;
++------------------+------+------+-----+---------+-------+
+| Field            | Type | Null | Key | Default | Extra |
++------------------+------+------+-----+---------+-------+
+| member_id        | int  | NO   | PRI | NULL    |       |
+| certification_id | int  | NO   | PRI | NULL    |       |
+| completion_date  | date | NO   |     | NULL    |       |
++------------------+------+------+-----+---------+-------+
+3 rows in set (0.010 sec)
+
+mysql> DESCRIBE ToolCertification;
++------------------+------+------+-----+---------+-------+
+| Field            | Type | Null | Key | Default | Extra |
++------------------+------+------+-----+---------+-------+
+| tool_id          | int  | NO   | PRI | NULL    |       |
+| certification_id | int  | NO   | PRI | NULL    |       |
++------------------+------+------+-----+---------+-------+
+2 rows in set (0.010 sec)
+C:\Users\Nitro V15>mysql -u root -p
+Enter password: ******
+Welcome to the MySQL monitor.  Commands end with ; or \g.
+Your MySQL connection id is 9
+Server version: 26.7.0 MySQL Community Server - GPL
+
+Copyright (c) 2000, 2026, Oracle and/or its affiliates.
+
+Oracle is a registered trademark of Oracle Corporation and/or its
+affiliates. Other names may be trademarks of their respective
+owners.
+
+Type 'help;' or '\h' for help. Type '\c' to clear the current input statement.
+
+mysql> CREATE DATABASE toolshare_prelim;
+Query OK, 1 row affected (0.105 sec)
+
+mysql> USE toolshare_prelim;
+Database changed
+mysql> SELECT DATABASE();
++------------------+
+| DATABASE()       |
++------------------+
+| toolshare_prelim |
++------------------+
+1 row in set (0.005 sec)
+
+mysql> CREATE TABLE Member (
+    ->     member_id INT PRIMARY KEY,
+    ->     name VARCHAR(100) NOT NULL,
+    ->     phone VARCHAR(20) NOT NULL,
+    ->     membership_start_date DATE NOT NULL
+    -> );
+Query OK, 0 rows affected (0.200 sec)
+
+mysql> DESCRIBE Member;
++-----------------------+--------------+------+-----+---------+-------+
+| Field                 | Type         | Null | Key | Default | Extra |
++-----------------------+--------------+------+-----+---------+-------+
+| member_id             | int          | NO   | PRI | NULL    |       |
+| name                  | varchar(100) | NO   |     | NULL    |       |
+| phone                 | varchar(20)  | NO   |     | NULL    |       |
+| membership_start_date | date         | NO   |     | NULL    |       |
++-----------------------+--------------+------+-----+---------+-------+
+4 rows in set (0.143 sec)
+
+mysql> CREATE TABLE StorageLocation (
+    ->     location_code VARCHAR(20) PRIMARY KEY,
+    ->     description VARCHAR(150) NOT NULL
+    -> );
+Query OK, 0 rows affected (0.079 sec)
+
+mysql> DESCRIBE StorageLocation;
++---------------+--------------+------+-----+---------+-------+
+| Field         | Type         | Null | Key | Default | Extra |
++---------------+--------------+------+-----+---------+-------+
+| location_code | varchar(20)  | NO   | PRI | NULL    |       |
+| description   | varchar(150) | NO   |     | NULL    |       |
++---------------+--------------+------+-----+---------+-------+
+2 rows in set (0.012 sec)
+
+mysql> CREATE TABLE Tool (
+    ->     tool_id INT PRIMARY KEY,
+    ->     name VARCHAR(100) NOT NULL,
+    ->     category VARCHAR(50) NOT NULL,
+    ->     purchase_date DATE NOT NULL,
+    ->     location_code VARCHAR(20) NOT NULL,
+    ->     CONSTRAINT fk_tool_location
+    ->         FOREIGN KEY (location_code)
+    ->         REFERENCES StorageLocation(location_code)
+    -> );
+Query OK, 0 rows affected (0.255 sec)
+
+mysql> DESCRIBE Tool;
++---------------+--------------+------+-----+---------+-------+
+| Field         | Type         | Null | Key | Default | Extra |
++---------------+--------------+------+-----+---------+-------+
+| tool_id       | int          | NO   | PRI | NULL    |       |
+| name          | varchar(100) | NO   |     | NULL    |       |
+| category      | varchar(50)  | NO   |     | NULL    |       |
+| purchase_date | date         | NO   |     | NULL    |       |
+| location_code | varchar(20)  | NO   | MUL | NULL    |       |
++---------------+--------------+------+-----+---------+-------+
+5 rows in set (0.014 sec)
+
+mysql> CREATE TABLE Certification (
+    ->     certification_id INT PRIMARY KEY,
+    ->     name VARCHAR(100) NOT NULL
+    -> );
+Query OK, 0 rows affected (0.088 sec)
+
+mysql> DESCRIBE Certification;
++------------------+--------------+------+-----+---------+-------+
+| Field            | Type         | Null | Key | Default | Extra |
++------------------+--------------+------+-----+---------+-------+
+| certification_id | int          | NO   | PRI | NULL    |       |
+| name             | varchar(100) | NO   |     | NULL    |       |
++------------------+--------------+------+-----+---------+-------+
+2 rows in set (0.014 sec)
+
+mysql> CREATE TABLE Borrowing (
+    ->     member_id INT NOT NULL,
+    ->     tool_id INT NOT NULL,
+    ->     borrow_date DATE NOT NULL,
+    ->     return_date DATE NULL,
+    ->     PRIMARY KEY (member_id, tool_id, borrow_date),
+    ->     CONSTRAINT fk_borrowing_member
+    ->         FOREIGN KEY (member_id)
+    ->         REFERENCES Member(member_id),
+    ->     CONSTRAINT fk_borrowing_tool
+    ->         FOREIGN KEY (tool_id)
+    ->         REFERENCES Tool(tool_id)
+    -> );
+Query OK, 0 rows affected (0.206 sec)
+
+mysql> DESCRIBE Borrowing;
++-------------+------+------+-----+---------+-------+
+| Field       | Type | Null | Key | Default | Extra |
++-------------+------+------+-----+---------+-------+
+| member_id   | int  | NO   | PRI | NULL    |       |
+| tool_id     | int  | NO   | PRI | NULL    |       |
+| borrow_date | date | NO   | PRI | NULL    |       |
+| return_date | date | YES  |     | NULL    |       |
++-------------+------+------+-----+---------+-------+
+4 rows in set (0.012 sec)
+
+mysql> CREATE TABLE MemberCertification (
+    ->     member_id INT NOT NULL,
+    ->     certification_id INT NOT NULL,
+    ->     completion_date DATE NOT NULL,
+    ->     PRIMARY KEY (member_id, certification_id),
+    ->     CONSTRAINT fk_member_cert_member
+    ->         FOREIGN KEY (member_id)
+    ->         REFERENCES Member(member_id),
+    ->     CONSTRAINT fk_member_cert_certification
+    ->         FOREIGN KEY (certification_id)
+    ->         REFERENCES Certification(certification_id)
+    -> );
+Query OK, 0 rows affected (0.198 sec)
+
+mysql> DESCRIBE MemberCertification;
++------------------+------+------+-----+---------+-------+
+| Field            | Type | Null | Key | Default | Extra |
++------------------+------+------+-----+---------+-------+
+| member_id        | int  | NO   | PRI | NULL    |       |
+| certification_id | int  | NO   | PRI | NULL    |       |
+| completion_date  | date | NO   |     | NULL    |       |
++------------------+------+------+-----+---------+-------+
+3 rows in set (0.013 sec)
+
+mysql> CREATE TABLE ToolCertification (
+    ->     tool_id INT NOT NULL,
+    ->     certification_id INT NOT NULL,
+    ->     PRIMARY KEY (tool_id, certification_id),
+    ->     CONSTRAINT fk_tool_cert_tool
+    ->         FOREIGN KEY (tool_id)
+    ->         REFERENCES Tool(tool_id),
+    ->     CONSTRAINT fk_tool_cert_certification
+    ->         FOREIGN KEY (certification_id)
+    ->         REFERENCES Certification(certification_id)
+    -> );
+Query OK, 0 rows affected (0.204 sec)
+
+mysql> DESCRIBE ToolCertification;
++------------------+------+------+-----+---------+-------+
+| Field            | Type | Null | Key | Default | Extra |
++------------------+------+------+-----+---------+-------+
+| tool_id          | int  | NO   | PRI | NULL    |       |
+| certification_id | int  | NO   | PRI | NULL    |       |
++------------------+------+------+-----+---------+-------+
+2 rows in set (0.013 sec)
+
+mysql> SHOW TABLES;
++----------------------------+
+| Tables_in_toolshare_prelim |
++----------------------------+
+| borrowing                  |
+| certification              |
+| member                     |
+| membercertification        |
+| storagelocation            |
+| tool                       |
+| toolcertification          |
++----------------------------+
+7 rows in set (0.060 sec)
+
+mysql> DESCRIBE Member;
++-----------------------+--------------+------+-----+---------+-------+
+| Field                 | Type         | Null | Key | Default | Extra |
++-----------------------+--------------+------+-----+---------+-------+
+| member_id             | int          | NO   | PRI | NULL    |       |
+| name                  | varchar(100) | NO   |     | NULL    |       |
+| phone                 | varchar(20)  | NO   |     | NULL    |       |
+| membership_start_date | date         | NO   |     | NULL    |       |
++-----------------------+--------------+------+-----+---------+-------+
+4 rows in set (0.014 sec)
+
+mysql> DESCRIBE StorageLocation;
++---------------+--------------+------+-----+---------+-------+
+| Field         | Type         | Null | Key | Default | Extra |
++---------------+--------------+------+-----+---------+-------+
+| location_code | varchar(20)  | NO   | PRI | NULL    |       |
+| description   | varchar(150) | NO   |     | NULL    |       |
++---------------+--------------+------+-----+---------+-------+
+2 rows in set (0.012 sec)
+
+mysql> DESCRIBE Tool;
++---------------+--------------+------+-----+---------+-------+
+| Field         | Type         | Null | Key | Default | Extra |
++---------------+--------------+------+-----+---------+-------+
+| tool_id       | int          | NO   | PRI | NULL    |       |
+| name          | varchar(100) | NO   |     | NULL    |       |
+| category      | varchar(50)  | NO   |     | NULL    |       |
+| purchase_date | date         | NO   |     | NULL    |       |
+| location_code | varchar(20)  | NO   | MUL | NULL    |       |
++---------------+--------------+------+-----+---------+-------+
+5 rows in set (0.013 sec)
+
+mysql> DESCRIBE Certification;
++------------------+--------------+------+-----+---------+-------+
+| Field            | Type         | Null | Key | Default | Extra |
++------------------+--------------+------+-----+---------+-------+
+| certification_id | int          | NO   | PRI | NULL    |       |
+| name             | varchar(100) | NO   |     | NULL    |       |
++------------------+--------------+------+-----+---------+-------+
+2 rows in set (0.012 sec)
+
+mysql> DESCRIBE Borrowing;
++-------------+------+------+-----+---------+-------+
+| Field       | Type | Null | Key | Default | Extra |
++-------------+------+------+-----+---------+-------+
+| member_id   | int  | NO   | PRI | NULL    |       |
+| tool_id     | int  | NO   | PRI | NULL    |       |
+| borrow_date | date | NO   | PRI | NULL    |       |
+| return_date | date | YES  |     | NULL    |       |
++-------------+------+------+-----+---------+-------+
+4 rows in set (0.015 sec)
+
+mysql> DESCRIBE MemberCertification;
++------------------+------+------+-----+---------+-------+
+| Field            | Type | Null | Key | Default | Extra |
++------------------+------+------+-----+---------+-------+
+| member_id        | int  | NO   | PRI | NULL    |       |
+| certification_id | int  | NO   | PRI | NULL    |       |
+| completion_date  | date | NO   |     | NULL    |       |
++------------------+------+------+-----+---------+-------+
+3 rows in set (0.010 sec)
+
+mysql> DESCRIBE ToolCertification;
++------------------+------+------+-----+---------+-------+
+| Field            | Type | Null | Key | Default | Extra |
++------------------+------+------+-----+---------+-------+
+| tool_id          | int  | NO   | PRI | NULL    |       |
+| certification_id | int  | NO   | PRI | NULL    |       |
++------------------+------+------+-----+---------+-------+
+2 rows in set (0.010 sec)
+C:\Users\Nitro V15>mysql -u root -p
+Enter password: ******
+Welcome to the MySQL monitor.  Commands end with ; or \g.
+Your MySQL connection id is 9
+Server version: 26.7.0 MySQL Community Server - GPL
+
+Copyright (c) 2000, 2026, Oracle and/or its affiliates.
+
+Oracle is a registered trademark of Oracle Corporation and/or its
+affiliates. Other names may be trademarks of their respective
+owners.
+
+Type 'help;' or '\h' for help. Type '\c' to clear the current input statement.
+
+mysql> CREATE DATABASE toolshare_prelim;
+Query OK, 1 row affected (0.105 sec)
+
+mysql> USE toolshare_prelim;
+Database changed
+mysql> SELECT DATABASE();
++------------------+
+| DATABASE()       |
++------------------+
+| toolshare_prelim |
++------------------+
+1 row in set (0.005 sec)
+
+mysql> CREATE TABLE Member (
+    ->     member_id INT PRIMARY KEY,
+    ->     name VARCHAR(100) NOT NULL,
+    ->     phone VARCHAR(20) NOT NULL,
+    ->     membership_start_date DATE NOT NULL
+    -> );
+Query OK, 0 rows affected (0.200 sec)
+
+mysql> DESCRIBE Member;
++-----------------------+--------------+------+-----+---------+-------+
+| Field                 | Type         | Null | Key | Default | Extra |
++-----------------------+--------------+------+-----+---------+-------+
+| member_id             | int          | NO   | PRI | NULL    |       |
+| name                  | varchar(100) | NO   |     | NULL    |       |
+| phone                 | varchar(20)  | NO   |     | NULL    |       |
+| membership_start_date | date         | NO   |     | NULL    |       |
++-----------------------+--------------+------+-----+---------+-------+
+4 rows in set (0.143 sec)
+
+mysql> CREATE TABLE StorageLocation (
+    ->     location_code VARCHAR(20) PRIMARY KEY,
+    ->     description VARCHAR(150) NOT NULL
+    -> );
+Query OK, 0 rows affected (0.079 sec)
+
+mysql> DESCRIBE StorageLocation;
++---------------+--------------+------+-----+---------+-------+
+| Field         | Type         | Null | Key | Default | Extra |
++---------------+--------------+------+-----+---------+-------+
+| location_code | varchar(20)  | NO   | PRI | NULL    |       |
+| description   | varchar(150) | NO   |     | NULL    |       |
++---------------+--------------+------+-----+---------+-------+
+2 rows in set (0.012 sec)
+
+mysql> CREATE TABLE Tool (
+    ->     tool_id INT PRIMARY KEY,
+    ->     name VARCHAR(100) NOT NULL,
+    ->     category VARCHAR(50) NOT NULL,
+    ->     purchase_date DATE NOT NULL,
+    ->     location_code VARCHAR(20) NOT NULL,
+    ->     CONSTRAINT fk_tool_location
+    ->         FOREIGN KEY (location_code)
+    ->         REFERENCES StorageLocation(location_code)
+    -> );
+Query OK, 0 rows affected (0.255 sec)
+
+mysql> DESCRIBE Tool;
++---------------+--------------+------+-----+---------+-------+
+| Field         | Type         | Null | Key | Default | Extra |
++---------------+--------------+------+-----+---------+-------+
+| tool_id       | int          | NO   | PRI | NULL    |       |
+| name          | varchar(100) | NO   |     | NULL    |       |
+| category      | varchar(50)  | NO   |     | NULL    |       |
+| purchase_date | date         | NO   |     | NULL    |       |
+| location_code | varchar(20)  | NO   | MUL | NULL    |       |
++---------------+--------------+------+-----+---------+-------+
+5 rows in set (0.014 sec)
+
+mysql> CREATE TABLE Certification (
+    ->     certification_id INT PRIMARY KEY,
+    ->     name VARCHAR(100) NOT NULL
+    -> );
+Query OK, 0 rows affected (0.088 sec)
+
+mysql> DESCRIBE Certification;
++------------------+--------------+------+-----+---------+-------+
+| Field            | Type         | Null | Key | Default | Extra |
++------------------+--------------+------+-----+---------+-------+
+| certification_id | int          | NO   | PRI | NULL    |       |
+| name             | varchar(100) | NO   |     | NULL    |       |
++------------------+--------------+------+-----+---------+-------+
+2 rows in set (0.014 sec)
+
+mysql> CREATE TABLE Borrowing (
+    ->     member_id INT NOT NULL,
+    ->     tool_id INT NOT NULL,
+    ->     borrow_date DATE NOT NULL,
+    ->     return_date DATE NULL,
+    ->     PRIMARY KEY (member_id, tool_id, borrow_date),
+    ->     CONSTRAINT fk_borrowing_member
+    ->         FOREIGN KEY (member_id)
+    ->         REFERENCES Member(member_id),
+    ->     CONSTRAINT fk_borrowing_tool
+    ->         FOREIGN KEY (tool_id)
+    ->         REFERENCES Tool(tool_id)
+    -> );
+Query OK, 0 rows affected (0.206 sec)
+
+mysql> DESCRIBE Borrowing;
++-------------+------+------+-----+---------+-------+
+| Field       | Type | Null | Key | Default | Extra |
++-------------+------+------+-----+---------+-------+
+| member_id   | int  | NO   | PRI | NULL    |       |
+| tool_id     | int  | NO   | PRI | NULL    |       |
+| borrow_date | date | NO   | PRI | NULL    |       |
+| return_date | date | YES  |     | NULL    |       |
++-------------+------+------+-----+---------+-------+
+4 rows in set (0.012 sec)
+
+mysql> CREATE TABLE MemberCertification (
+    ->     member_id INT NOT NULL,
+    ->     certification_id INT NOT NULL,
+    ->     completion_date DATE NOT NULL,
+    ->     PRIMARY KEY (member_id, certification_id),
+    ->     CONSTRAINT fk_member_cert_member
+    ->         FOREIGN KEY (member_id)
+    ->         REFERENCES Member(member_id),
+    ->     CONSTRAINT fk_member_cert_certification
+    ->         FOREIGN KEY (certification_id)
+    ->         REFERENCES Certification(certification_id)
+    -> );
+Query OK, 0 rows affected (0.198 sec)
+
+mysql> DESCRIBE MemberCertification;
++------------------+------+------+-----+---------+-------+
+| Field            | Type | Null | Key | Default | Extra |
++------------------+------+------+-----+---------+-------+
+| member_id        | int  | NO   | PRI | NULL    |       |
+| certification_id | int  | NO   | PRI | NULL    |       |
+| completion_date  | date | NO   |     | NULL    |       |
++------------------+------+------+-----+---------+-------+
+3 rows in set (0.013 sec)
+
+mysql> CREATE TABLE ToolCertification (
+    ->     tool_id INT NOT NULL,
+    ->     certification_id INT NOT NULL,
+    ->     PRIMARY KEY (tool_id, certification_id),
+    ->     CONSTRAINT fk_tool_cert_tool
+    ->         FOREIGN KEY (tool_id)
+    ->         REFERENCES Tool(tool_id),
+    ->     CONSTRAINT fk_tool_cert_certification
+    ->         FOREIGN KEY (certification_id)
+    ->         REFERENCES Certification(certification_id)
+    -> );
+Query OK, 0 rows affected (0.204 sec)
+
+mysql> DESCRIBE ToolCertification;
++------------------+------+------+-----+---------+-------+
+| Field            | Type | Null | Key | Default | Extra |
++------------------+------+------+-----+---------+-------+
+| tool_id          | int  | NO   | PRI | NULL    |       |
+| certification_id | int  | NO   | PRI | NULL    |       |
++------------------+------+------+-----+---------+-------+
+2 rows in set (0.013 sec)
+
+mysql> SHOW TABLES;
++----------------------------+
+| Tables_in_toolshare_prelim |
++----------------------------+
+| borrowing                  |
+| certification              |
+| member                     |
+| membercertification        |
+| storagelocation            |
+| tool                       |
+| toolcertification          |
++----------------------------+
+7 rows in set (0.060 sec)
+
+mysql> DESCRIBE Member;
++-----------------------+--------------+------+-----+---------+-------+
+| Field                 | Type         | Null | Key | Default | Extra |
++-----------------------+--------------+------+-----+---------+-------+
+| member_id             | int          | NO   | PRI | NULL    |       |
+| name                  | varchar(100) | NO   |     | NULL    |       |
+| phone                 | varchar(20)  | NO   |     | NULL    |       |
+| membership_start_date | date         | NO   |     | NULL    |       |
++-----------------------+--------------+------+-----+---------+-------+
+4 rows in set (0.014 sec)
+
+mysql> DESCRIBE StorageLocation;
++---------------+--------------+------+-----+---------+-------+
+| Field         | Type         | Null | Key | Default | Extra |
++---------------+--------------+------+-----+---------+-------+
+| location_code | varchar(20)  | NO   | PRI | NULL    |       |
+| description   | varchar(150) | NO   |     | NULL    |       |
++---------------+--------------+------+-----+---------+-------+
+2 rows in set (0.012 sec)
+
+mysql> DESCRIBE Tool;
++---------------+--------------+------+-----+---------+-------+
+| Field         | Type         | Null | Key | Default | Extra |
++---------------+--------------+------+-----+---------+-------+
+| tool_id       | int          | NO   | PRI | NULL    |       |
+| name          | varchar(100) | NO   |     | NULL    |       |
+| category      | varchar(50)  | NO   |     | NULL    |       |
+| purchase_date | date         | NO   |     | NULL    |       |
+| location_code | varchar(20)  | NO   | MUL | NULL    |       |
++---------------+--------------+------+-----+---------+-------+
+5 rows in set (0.013 sec)
+
+mysql> DESCRIBE Certification;
++------------------+--------------+------+-----+---------+-------+
+| Field            | Type         | Null | Key | Default | Extra |
++------------------+--------------+------+-----+---------+-------+
+| certification_id | int          | NO   | PRI | NULL    |       |
+| name             | varchar(100) | NO   |     | NULL    |       |
++------------------+--------------+------+-----+---------+-------+
+2 rows in set (0.012 sec)
+
+mysql> DESCRIBE Borrowing;
++-------------+------+------+-----+---------+-------+
+| Field       | Type | Null | Key | Default | Extra |
++-------------+------+------+-----+---------+-------+
+| member_id   | int  | NO   | PRI | NULL    |       |
+| tool_id     | int  | NO   | PRI | NULL    |       |
+| borrow_date | date | NO   | PRI | NULL    |       |
+| return_date | date | YES  |     | NULL    |       |
++-------------+------+------+-----+---------+-------+
+4 rows in set (0.015 sec)
+
+mysql> DESCRIBE MemberCertification;
++------------------+------+------+-----+---------+-------+
+| Field            | Type | Null | Key | Default | Extra |
++------------------+------+------+-----+---------+-------+
+| member_id        | int  | NO   | PRI | NULL    |       |
+| certification_id | int  | NO   | PRI | NULL    |       |
+| completion_date  | date | NO   |     | NULL    |       |
++------------------+------+------+-----+---------+-------+
+3 rows in set (0.010 sec)
+
+mysql> DESCRIBE ToolCertification;
++------------------+------+------+-----+---------+-------+
+| Field            | Type | Null | Key | Default | Extra |
++------------------+------+------+-----+---------+-------+
+| tool_id          | int  | NO   | PRI | NULL    |       |
+| certification_id | int  | NO   | PRI | NULL    |       |
++------------------+------+------+-----+---------+-------+
+2 rows in set (0.010 sec)
