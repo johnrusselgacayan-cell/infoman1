@@ -1,0 +1,58 @@
+mysql> USE eventhub_midterm;
+Database changed
+mysql>
+mysql> ALTER TABLE Venues
+    -> ADD COLUMN venue_status VARCHAR(20) NOT NULL DEFAULT 'ACTIVE';
+Query OK, 0 rows affected (0.02 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+mysql>
+mysql> ALTER TABLE Venues
+    -> ADD CONSTRAINT chk_venue_status
+    -> CHECK (venue_status IN ('ACTIVE', 'RENOVATION', 'INACTIVE'));
+Query OK, 4 rows affected (0.04 sec)
+Records: 4  Duplicates: 0  Warnings: 0
+
+mysql> UPDATE Venues
+    -> SET venue_status = 'RENOVATION'
+    -> WHERE venue_code = 'V-PARK';
+Query OK, 1 row affected (0.20 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+mysql> SELECT venue_code, venue_name, venue_status
+    -> FROM Venues;
++------------+------------------------------+--------------+
+| venue_code | venue_name                   | venue_status |
++------------+------------------------------+--------------+
+| V-BAY      | Bayview Convention Hall      | ACTIVE       |
+| V-CAMPUS   | University Amphitheater      | ACTIVE       |
+| V-METRO    | Metro Tech Auditorium        | ACTIVE       |
+| V-PARK     | Greenfield Innovation Center | RENOVATION   |
++------------+------------------------------+--------------+
+4 rows in set (0.00 sec)
+
+mysql> UPDATE Venues
+    -> SET venue_status = 'CLOSED'
+    -> WHERE venue_code = 'V-PARK';
+ERROR 3819 (HY000): Check constraint 'chk_venue_status' is violated.
+mysql> SELECT
+    ->     v.venue_name,
+    ->     v.venue_city,
+    ->     COUNT(b.booking_id) AS total_bookings,
+    ->     SUM(b.tickets_booked) AS total_attendees,
+    ->     ROUND(AVG(b.ticket_price), 2) AS average_ticket_price,
+    ->     SUM(b.ticket_price * b.tickets_booked) AS total_revenue
+    -> FROM Venues v
+    -> INNER JOIN Events e ON v.venue_code = e.venue_code
+    -> INNER JOIN Bookings b ON e.booking_id = b.booking_id
+    -> WHERE v.venue_status = 'ACTIVE'
+    -> GROUP BY v.venue_code, v.venue_name, v.venue_city
+    -> HAVING AVG(b.ticket_price) > 300
+    -> ORDER BY total_revenue DESC;
++-------------------------+-------------+----------------+-----------------+----------------------+---------------+
+| venue_name              | venue_city  | total_bookings | total_attendees | average_ticket_price | total_revenue |
++-------------------------+-------------+----------------+-----------------+----------------------+---------------+
+| Metro Tech Auditorium   | Quezon City |              3 |              16 |               706.67 |       7340.00 |
+| Bayview Convention Hall | Manila      |              2 |               8 |               350.00 |       2800.00 |
++-------------------------+-------------+----------------+-----------------+----------------------+---------------+
+2 rows in set (0.00 sec)

@@ -1,0 +1,70 @@
+-- INFOMAN1 Midterm - Task 2: Schema DDL
+
+USE eventhub_midterm;
+
+-- 1. Organizers
+CREATE TABLE Organizers (
+    organizer_id INT PRIMARY KEY,
+    organizer_name VARCHAR(100) NOT NULL,
+    organizer_email VARCHAR(150) UNIQUE NOT NULL
+);
+
+-- 2. Venues
+CREATE TABLE Venues (
+    venue_code VARCHAR(20) PRIMARY KEY,
+    venue_name VARCHAR(150) NOT NULL,
+    venue_city VARCHAR(100) NOT NULL,
+    venue_capacity INT NOT NULL CHECK (venue_capacity > 0)
+);
+
+-- 3. Events
+CREATE TABLE Events (
+    booking_id INT PRIMARY KEY,
+    booking_date DATE NOT NULL,
+    event_title VARCHAR(150) NOT NULL,
+    organizer_id INT NOT NULL,
+    venue_code VARCHAR(20) NOT NULL,
+    FOREIGN KEY (organizer_id) REFERENCES Organizers(organizer_id),
+    FOREIGN KEY (venue_code) REFERENCES Venues(venue_code)
+);
+
+-- 4. Bookings
+CREATE TABLE Bookings (
+    booking_id INT,
+    session_code VARCHAR(20),
+    ticket_category VARCHAR(50) NOT NULL,
+    ticket_price DECIMAL(10,2) NOT NULL CHECK (ticket_price >= 0),
+    tickets_booked INT NOT NULL,
+    booking_status VARCHAR(30) DEFAULT 'CONFIRMED',
+    booking_timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (booking_id, session_code),
+    FOREIGN KEY (booking_id) REFERENCES Events(booking_id)
+);
+
+-- 5. Speakers
+CREATE TABLE Speakers (
+    speaker_id INT AUTO_INCREMENT PRIMARY KEY,
+    speaker_name VARCHAR(100) NOT NULL UNIQUE
+);
+
+-- 6. Session_Speakers
+CREATE TABLE Session_Speakers (
+    booking_id INT,
+    session_code VARCHAR(20),
+    speaker_id INT,
+    PRIMARY KEY (booking_id, session_code, speaker_id),
+    FOREIGN KEY (booking_id, session_code)
+        REFERENCES Bookings(booking_id, session_code),
+    FOREIGN KEY (speaker_id)
+        REFERENCES Speakers(speaker_id)
+);
+
+-- Verification
+SHOW TABLES;
+
+DESCRIBE Organizers;
+DESCRIBE Venues;
+DESCRIBE Events;
+DESCRIBE Bookings;
+DESCRIBE Speakers;
+DESCRIBE Session_Speakers;

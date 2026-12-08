@@ -1,0 +1,82 @@
+mysql> USE eventhub_midterm;
+Database changed
+mysql>
+mysql> SELECT
+    ->     b.booking_id,
+    ->     b.session_code,
+    ->     e.event_title,
+    ->     o.organizer_name,
+    ->     v.venue_name,
+    ->     b.ticket_category,
+    ->     b.ticket_price,
+    ->     b.tickets_booked
+    -> FROM Bookings b
+    -> INNER JOIN Events e ON b.booking_id = e.booking_id
+    -> INNER JOIN Organizers o ON e.organizer_id = o.organizer_id
+    -> INNER JOIN Venues v ON e.venue_code = v.venue_code;
++------------+--------------+-----------------------------+-------------------------+------------------------------+-----------------+--------------+----------------+
+| booking_id | session_code | event_title                 | organizer_name          | venue_name                   | ticket_category | ticket_price | tickets_booked |
++------------+--------------+-----------------------------+-------------------------+------------------------------+-----------------+--------------+----------------+
+|        101 | SESS-A1      | Modern Web & DB Summit      | Tech Forward PH         | Metro Tech Auditorium        | Standard        |       550.00 |              4 |
+|        101 | SESS-A2      | Modern Web & DB Summit      | Tech Forward PH         | Metro Tech Auditorium        | VIP             |      1320.00 |              2 |
+|        102 | SESS-B1      | Urban Ecology Seminar       | Green Earth Initiative  | Bayview Convention Hall      | Standard        |       350.00 |              5 |
+|        104 | SESS-C1      | Community Climate Action    | Green Earth Initiative  | Bayview Convention Hall      | Standard        |       350.00 |              3 |
+|        103 | SESS-A1      | AI & Cloud Infrastructure   | Innovate Campus Lab     | Metro Tech Auditorium        | Student         |       250.00 |             10 |
+|        105 | SESS-D1      | Health Informatics 2025     | Digital Health Alliance | Greenfield Innovation Center | VIP             |      1650.00 |              1 |
+|        106 | SESS-D2      | Telemedicine Implementation | Digital Health Alliance | Greenfield Innovation Center | Standard        |       660.00 |              6 |
++------------+--------------+-----------------------------+-------------------------+------------------------------+-----------------+--------------+----------------+
+7 rows in set (0.00 sec)
+
+mysql> SELECT
+    ->     v.venue_code,
+    ->     v.venue_name,
+    ->     e.event_title,
+    ->     b.session_code
+    -> FROM Venues v
+    -> LEFT JOIN Events e ON v.venue_code = e.venue_code
+    -> LEFT JOIN Bookings b ON e.booking_id = b.booking_id
+    -> WHERE b.booking_id IS NULL;
++------------+-------------------------+-------------+--------------+
+| venue_code | venue_name              | event_title | session_code |
++------------+-------------------------+-------------+--------------+
+| V-CAMPUS   | University Amphitheater | NULL        | NULL         |
++------------+-------------------------+-------------+--------------+
+1 row in set (0.00 sec)
+
+mysql> SELECT
+    ->     v.venue_name,
+    ->     e.event_title,
+    ->     b.ticket_category
+    -> FROM Venues v
+    -> LEFT JOIN Events e ON v.venue_code = e.venue_code
+    -> LEFT JOIN Bookings b ON e.booking_id = b.booking_id
+    -> WHERE b.ticket_category = 'VIP';
++------------------------------+-------------------------+-----------------+
+| venue_name                   | event_title             | ticket_category |
++------------------------------+-------------------------+-----------------+
+| Metro Tech Auditorium        | Modern Web & DB Summit  | VIP             |
+| Greenfield Innovation Center | Health Informatics 2025 | VIP             |
++------------------------------+-------------------------+-----------------+
+2 rows in set (0.00 sec)
+
+mysql> SELECT
+    ->     v.venue_name,
+    ->     e.event_title,
+    ->     b.ticket_category
+    -> FROM Venues v
+    -> LEFT JOIN Events e ON v.venue_code = e.venue_code
+    -> LEFT JOIN Bookings b
+    ->     ON e.booking_id = b.booking_id
+    ->     AND b.ticket_category = 'VIP';
++------------------------------+-----------------------------+-----------------+
+| venue_name                   | event_title                 | ticket_category |
++------------------------------+-----------------------------+-----------------+
+| Bayview Convention Hall      | Urban Ecology Seminar       | NULL            |
+| Bayview Convention Hall      | Community Climate Action    | NULL            |
+| University Amphitheater      | NULL                        | NULL            |
+| Metro Tech Auditorium        | Modern Web & DB Summit      | VIP             |
+| Metro Tech Auditorium        | AI & Cloud Infrastructure   | NULL            |
+| Greenfield Innovation Center | Health Informatics 2025     | VIP             |
+| Greenfield Innovation Center | Telemedicine Implementation | NULL            |
++------------------------------+-----------------------------+-----------------+
+7 rows in set (0.00 sec)

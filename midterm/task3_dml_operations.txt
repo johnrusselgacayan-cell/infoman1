@@ -1,0 +1,119 @@
+-- INFOMAN1 Midterm - Task 3: Normalized Data Migration and DML
+
+USE eventhub_midterm;
+
+-- 1. Insert Organizers
+INSERT INTO Organizers VALUES
+(1, 'Tech Forward PH', 'info@techforward.ph'),
+(2, 'Green Earth Initiative', 'contact@greenearth.org'),
+(3, 'Innovate Campus Lab', 'lead@innovatecampus.edu'),
+(4, 'Digital Health Alliance', 'care@digitalhealth.ph');
+
+-- 2. Insert Venues
+INSERT INTO Venues VALUES
+('V-METRO', 'Metro Tech Auditorium', 'Quezon City', 300),
+('V-BAY', 'Bayview Convention Hall', 'Manila', 150),
+('V-PARK', 'Greenfield Innovation Center', 'Pasig', 80),
+('V-CAMPUS', 'University Amphitheater', 'Quezon City', 500);
+
+-- 3. Insert Events
+INSERT INTO Events VALUES
+(101, '2025-04-10', 'Modern Web & DB Summit', 1, 'V-METRO'),
+(102, '2025-04-12', 'Urban Ecology Seminar', 2, 'V-BAY'),
+(103, '2025-04-15', 'AI & Cloud Infrastructure', 3, 'V-METRO'),
+(104, '2025-04-18', 'Community Climate Action', 2, 'V-BAY'),
+(105, '2025-04-20', 'Health Informatics 2025', 4, 'V-PARK'),
+(106, '2025-04-22', 'Telemedicine Implementation', 4, 'V-PARK');
+
+-- 4. Insert Bookings
+INSERT INTO Bookings
+(booking_id, session_code, ticket_category, ticket_price, tickets_booked)
+VALUES
+(101, 'SESS-A1', 'Standard', 500.00, 4),
+(101, 'SESS-A2', 'VIP', 1200.00, 2),
+(102, 'SESS-B1', 'Standard', 350.00, 5),
+(103, 'SESS-A1', 'Student', 250.00, 10),
+(104, 'SESS-C1', 'Standard', 350.00, 3),
+(105, 'SESS-D1', 'VIP', 1500.00, 1),
+(106, 'SESS-D2', 'Standard', 600.00, 6);
+
+-- 5. Insert Speakers
+INSERT INTO Speakers (speaker_name) VALUES
+('Dr. Perez'),
+('Engr. Cruz'),
+('Prof. Santos'),
+('Ms. Lim'),
+('Dr. Reyes'),
+('Dr. Aquino'),
+('Engr. Tan');
+
+-- 6. Insert Session-Speaker relationships
+INSERT INTO Session_Speakers VALUES
+(101, 'SESS-A1', 1),
+(101, 'SESS-A1', 2),
+(101, 'SESS-A2', 2),
+(102, 'SESS-B1', 3),
+(103, 'SESS-A1', 1),
+(103, 'SESS-A1', 4),
+(104, 'SESS-C1', 3),
+(104, 'SESS-C1', 5),
+(105, 'SESS-D1', 6),
+(106, 'SESS-D2', 6),
+(106, 'SESS-D2', 7);
+
+-- 7. Safe UPDATE Change Loop
+
+-- Preview affected rows
+SELECT *
+FROM Bookings
+WHERE ticket_price > 400.00;
+
+-- Count affected rows
+SELECT COUNT(*) AS affected_rows
+FROM Bookings
+WHERE ticket_price > 400.00;
+
+-- Apply 10% increase
+UPDATE Bookings
+SET ticket_price = ticket_price * 1.10
+WHERE ticket_price > 400.00;
+
+-- Verify updated prices
+SELECT *
+FROM Bookings
+ORDER BY booking_id, session_code;
+
+-- 8. Safe DELETE Change Loop
+
+-- Insert temporary venue
+INSERT INTO Venues
+(venue_code, venue_name, venue_city, venue_capacity)
+VALUES
+('V-TEMP', 'Temporary Test Venue', 'Manila', 50);
+
+-- Preview the row
+SELECT *
+FROM Venues
+WHERE venue_code = 'V-TEMP';
+
+-- Count affected rows
+SELECT COUNT(*) AS affected_rows
+FROM Venues
+WHERE venue_code = 'V-TEMP';
+
+-- Delete using the primary key
+DELETE FROM Venues
+WHERE venue_code = 'V-TEMP';
+
+-- Verify deletion
+SELECT *
+FROM Venues
+WHERE venue_code = 'V-TEMP';
+
+-- 9. Negative CHECK constraint test
+-- Execute separately. This INSERT is expected to be rejected.
+
+-- INSERT INTO Bookings
+-- (booking_id, session_code, ticket_category, ticket_price, tickets_booked)
+-- VALUES
+-- (101, 'TEST-NEG', 'Standard', -100.00, 1);
