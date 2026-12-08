@@ -1,7 +1,7 @@
 # INFOMAN1 — Midterm Practical Assessment: Answer Document
 
-**Name:** Gacayan Nathaniel T. 
-**Student ID:** 2510792
+**Name:** John Russel Gacayan 
+**Student ID:** 2510790
 **Repository URL:** ________________________________________  
 **Date Submitted:** ________________________________________
 
